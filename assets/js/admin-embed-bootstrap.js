@@ -11,14 +11,16 @@
   var urlParams = new URLSearchParams(window.location.search || "");
   var isAdminEdit = urlParams.get("admin_edit") === "1" || urlParams.get("admin_embed") === "1";
 
-  // Check if we should initialize
+  // Privacy/GDPR guard: never fire cross-site credentialed session cookies on public page loads unless explicitly in admin edit mode or opted in.
   if (!isAdminEdit) {
-    // Check if the user is already logged in by checking the session endpoint
+    var hasAdminOptIn = false;
+    try { hasAdminOptIn = localStorage.getItem("sumit_admin_optin") === "1"; } catch (e) {}
+    if (!hasAdminOptIn) return;
+
     fetch(API_BASE + "/api/admin/session", { credentials: "include" })
       .then(r => r.json())
       .then(s => {
         if (s && s.ok) {
-          // If logged in, reload the page with ?admin_edit=1 to start editing
           var url = new URL(window.location.href);
           url.searchParams.set("admin_edit", "1");
           window.location.href = url.toString();
