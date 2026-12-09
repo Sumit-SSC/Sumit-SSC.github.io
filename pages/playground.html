@@ -910,5 +910,17 @@
 		})();
 	</script>
 	<script src="../assets/js/admin-embed-bootstrap.js" defer></script>
+	<script src="../assets/js/analytics.js?v=20260506-analytics-fix-3" defer></script>
+	<script>
+		window.addEventListener("DOMContentLoaded", function () {
+			if (typeof initAnalyticsTracking === "function") {
+				initAnalyticsTracking({
+					site: "portfolio",
+					baseEvent: "playground",
+					endpoint: "https://events.colab.indevs.in/api/events"
+				});
+			}
+		});
+	</script>
 </body>
 </html>

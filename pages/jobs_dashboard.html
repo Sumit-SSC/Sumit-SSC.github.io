@@ -592,5 +592,15 @@
     renderJobs(mockJobs);
     fetchLiveBackendJobs();
   </script>
+  <script src="../assets/js/analytics.js?v=20260506-analytics-fix-3"></script>
+  <script>
+    if (typeof initAnalyticsTracking === "function") {
+      initAnalyticsTracking({
+        site: "portfolio",
+        baseEvent: "jobs_dashboard",
+        endpoint: "https://events.colab.indevs.in/api/events"
+      });
+    }
+  </script>
 </body>
 </html>
