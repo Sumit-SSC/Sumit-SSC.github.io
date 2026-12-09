@@ -78,6 +78,63 @@
     }
   }
 
+  function renderLocalAnalyticsSummary() {
+    var cEl = el("stat-consent-origin");
+    var pEl = el("stat-top-pages");
+    if (!cEl && !pEl) return;
+    try {
+      var rawC = localStorage.getItem("gj_consent_v1");
+      var cObj = rawC ? JSON.parse(rawC) : null;
+      var rawV = localStorage.getItem("gj_visit_analytics_v1");
+      var vObj = rawV ? JSON.parse(rawV) : null;
+      if (!cObj || !cObj.analytics) {
+        if (cEl) cEl.textContent = "Local visitor consent: Not granted / opted out (pre-consent tracking disabled).";
+        if (pEl) pEl.innerHTML = "";
+        return;
+      }
+      var meta = (vObj && vObj.consent) || {};
+      if (cEl) {
+        cEl.textContent =
+          "Consent Origin: " +
+          (meta.origin || window.location.origin) +
+          (meta.path ? meta.path : "") +
+          " · Source: " +
+          (meta.source || "site_consent") +
+          (cObj.media ? " · Media: on" : " · Media: off");
+      }
+      if (pEl) {
+        var pages = Object.values((vObj && vObj.pages) || {}).sort(function (a, b) {
+          return (b.visits || 0) - (a.visits || 0);
+        });
+        if (!pages.length) {
+          pEl.textContent = "No consented page visits recorded in this browser yet.";
+        } else {
+          pEl.innerHTML = "";
+          var hdr = document.createElement("div");
+          hdr.className = "text-slate-400 font-medium";
+          hdr.textContent = "Most visited pages (local consented session):";
+          pEl.appendChild(hdr);
+          pages.slice(0, 6).forEach(function (pg) {
+            var row = document.createElement("div");
+            row.className = "flex justify-between gap-2 text-slate-200";
+            var left = document.createElement("span");
+            left.className = "truncate";
+            left.textContent = (pg.host ? pg.host : "") + (pg.path || "/");
+            var right = document.createElement("span");
+            right.className = "text-slate-400 shrink-0";
+            var sec = Math.round(Number(pg.totalDurationMs || 0) / 1000 / Math.max(pg.visits || 1, 1));
+            right.textContent = String(pg.visits || 0) + " visits" + (sec ? " · avg " + sec + "s" : "");
+            row.appendChild(left);
+            row.appendChild(right);
+            pEl.appendChild(row);
+          });
+        }
+      }
+    } catch (e) {
+      if (cEl) cEl.textContent = "Local storage unavailable or blocked.";
+    }
+  }
+
   function refreshHealth() {
     return fetch(API + "/api/admin/health", { credentials: "include" })
       .then(function (r) {
@@ -433,6 +490,7 @@
       refreshSession();
       refreshStats();
       refreshRecentCommits();
+      renderLocalAnalyticsSummary();
     } catch (e) {
       console.error("[admin-home] boot error", e);
       if (errEl) {

@@ -21,10 +21,12 @@
 			xsmall:   [ null,      '480px'  ]
 		});
 
-	// Play initial animations on page load.
+	// Play initial animations on page load (wait for greeting preloader if it is currently active).
 		$window.on('load', function() {
 			window.setTimeout(function() {
-				$body.removeClass('is-preload');
+				if (!$body.hasClass('is-preload-overlay')) {
+					$body.removeClass('is-preload');
+				}
 			}, 100);
 		});
 

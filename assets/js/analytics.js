@@ -29,7 +29,69 @@
     return null;
   }
 
+  function isBrowserStorageWorking() {
+    try {
+      if (typeof navigator !== "undefined" && navigator.cookieEnabled === false) return false;
+      var t = "__gdpr_storage_test__";
+      localStorage.setItem(t, "1");
+      localStorage.removeItem(t);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function showBlockedCookiesModal() {
+    if (typeof document === "undefined" || !document.body) return;
+    var existing = document.getElementById("gdpr-blocked-modal");
+    if (existing) {
+      existing.style.display = "flex";
+      return;
+    }
+    var modal = document.createElement("div");
+    modal.id = "gdpr-blocked-modal";
+    modal.setAttribute("role", "alertdialog");
+    modal.setAttribute("aria-modal", "true");
+    modal.style.cssText = "position:fixed;inset:0;z-index:2147483645;background:rgba(2,6,23,0.78);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;";
+    modal.innerHTML =
+      '<div style="max-width:540px;width:100%;background:#0f172a;color:#f8fafc;border:1px solid rgba(245,158,11,0.45);border-radius:16px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,0.65);font-size:13px;line-height:1.5;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">' +
+          '<strong style="font-size:16px;color:#fcd34d;">Necessary Cookies / Site Storage Blocked</strong>' +
+          '<button type="button" id="gdpr-blocked-close" style="background:transparent;border:none;color:#94a3b8;font-size:18px;cursor:pointer;">&times;</button>' +
+        '</div>' +
+        '<p style="color:#cbd5e1;margin-bottom:10px;">Your browser is currently blocking cookies or local site storage. You can still browse project pages and search live job feeds in read-only mode, but <strong>saved jobs, filter presets, theme preferences, login sessions, and remembering your consent choice will not work</strong> until necessary site storage is enabled.</p>' +
+        '<div style="background:rgba(15,23,42,0.9);border:1px solid rgba(148,163,184,0.25);border-radius:10px;padding:12px;margin-bottom:14px;">' +
+          '<strong style="display:block;margin-bottom:6px;color:#7dd3fc;">How to enable necessary cookies &amp; site data:</strong>' +
+          '<ul style="margin:0;padding-left:18px;color:#e2e8f0;display:flex;flex-direction:column;gap:5px;">' +
+            '<li><strong>Chrome / Edge / Brave:</strong> Click the tune/lock icon to the left of the address bar &rarr; <em>Cookies and site data</em> &rarr; Allow site data (or lower Brave Shields / disable &ldquo;Block all cookies&rdquo;).</li>' +
+            '<li><strong>Safari (iOS / macOS):</strong> Open <em>Settings &rarr; Safari</em> &rarr; turn <strong>OFF</strong> <em>Block All Cookies</em>.</li>' +
+            '<li><strong>Firefox:</strong> Click the Shield icon left of the URL &rarr; turn off Enhanced Tracking Protection for this site, or allow Cookies &amp; Site Data in Settings.</li>' +
+          '</ul>' +
+        '</div>' +
+        '<div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">' +
+          '<button type="button" id="gdpr-blocked-readonly" style="padding:7px 12px;border-radius:8px;border:1px solid rgba(148,163,184,0.35);background:#1e293b;color:#e2e8f0;cursor:pointer;font-weight:600;font-size:12px;">Continue Read-Only</button>' +
+          '<button type="button" id="gdpr-blocked-retry" style="padding:7px 14px;border-radius:8px;border:none;background:#0284c7;color:#fff;cursor:pointer;font-weight:700;font-size:12px;">Recheck Storage</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(modal);
+    document.getElementById("gdpr-blocked-close").addEventListener("click", function () { modal.style.display = "none"; });
+    document.getElementById("gdpr-blocked-readonly").addEventListener("click", function () { modal.style.display = "none"; });
+    document.getElementById("gdpr-blocked-retry").addEventListener("click", function () {
+      if (isBrowserStorageWorking()) {
+        modal.style.display = "none";
+        if (typeof window.location !== "undefined") window.location.reload();
+      }
+    });
+  }
+
+  function hasExternalCookiebot() {
+    return typeof window !== "undefined" && typeof window.Cookiebot !== "undefined";
+  }
+
   function hasAnalyticsConsent() {
+    if (hasExternalCookiebot() && window.Cookiebot.consent) {
+      return !!window.Cookiebot.consent.statistics;
+    }
     var c = readConsent();
     return !!(c && c.analytics === true);
   }
@@ -56,6 +118,25 @@
 
   function ensureConsentUI() {
     if (typeof document === "undefined" || !document.body) return;
+    if (!isBrowserStorageWorking()) {
+      showBlockedCookiesModal();
+      return;
+    }
+    if (hasExternalCookiebot()) {
+      // Cookiebot already renders its own banner on this page; sync with Cookiebot events instead of showing a second popup.
+      if (!window.__gdprCookiebotBound) {
+        window.__gdprCookiebotBound = true;
+        window.addEventListener("CookiebotOnAccept", function () {
+          if (hasAnalyticsConsent() && pendingInitOptions && !initialized) {
+            startAnalyticsNow(pendingInitOptions);
+          }
+        });
+        window.addEventListener("CookiebotOnDecline", function () {
+          try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+        });
+      }
+      return;
+    }
     if (document.getElementById("gdpr-consent-root")) return;
 
     var root = document.createElement("div");
@@ -157,7 +238,9 @@
       var p = document.getElementById("gdpr-consent-pill");
       if (b) b.style.display = "block";
       if (p) p.style.display = "none";
-    }
+    },
+    showBlockedHelp: showBlockedCookiesModal,
+    isStorageAvailable: isBrowserStorageWorking
   };
 
   if (typeof document !== "undefined") {
@@ -230,6 +313,142 @@
     };
   }
 
+  var VISIT_ANALYTICS_KEY = "gj_visit_analytics_v1";
+  var CONSENT_ORIGIN_KEY = "gj_consent_origin_v1";
+
+  function safeLsGet(key) {
+    try {
+      return window.localStorage ? window.localStorage.getItem(key) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function safeLsSet(key, val) {
+    try {
+      if (window.localStorage) window.localStorage.setItem(key, val);
+    } catch (e) {}
+  }
+
+  function safeLsDel(key) {
+    try {
+      if (window.localStorage) window.localStorage.removeItem(key);
+    } catch (e) {}
+  }
+
+  function getOrRecordConsentOrigin() {
+    if (!hasAnalyticsConsent()) return null;
+    var existing = null;
+    try {
+      var raw = safeLsGet(CONSENT_ORIGIN_KEY);
+      if (raw) existing = JSON.parse(raw);
+    } catch (e) {}
+    if (existing && existing.origin) return existing;
+    var cState = null;
+    try {
+      var cRaw = safeLsGet("gj_consent_v1");
+      if (cRaw) cState = JSON.parse(cRaw);
+    } catch (e) {}
+    var info = {
+      origin: (window.location && window.location.origin) || null,
+      host: (window.location && window.location.hostname) || null,
+      path: (window.location && window.location.pathname) || "/",
+      source: typeof window.Cookiebot !== "undefined" ? "cookiebot" : "site_consent",
+      ts: (cState && cState.ts) || new Date().toISOString()
+    };
+    safeLsSet(CONSENT_ORIGIN_KEY, JSON.stringify(info));
+    return info;
+  }
+
+  function buildConsentMeta() {
+    var cState = null;
+    try {
+      var cRaw = safeLsGet("gj_consent_v1");
+      if (cRaw) cState = JSON.parse(cRaw);
+    } catch (e) {}
+    var originInfo = getOrRecordConsentOrigin();
+    return {
+      analytics: hasAnalyticsConsent(),
+      media: !!(cState && cState.media === true),
+      origin: (originInfo && originInfo.origin) || (window.location && window.location.origin) || null,
+      host: (originInfo && originInfo.host) || (window.location && window.location.hostname) || null,
+      path: (originInfo && originInfo.path) || (window.location && window.location.pathname) || "/",
+      source: (originInfo && originInfo.source) || (typeof window.Cookiebot !== "undefined" ? "cookiebot" : "site_consent"),
+      ts: (originInfo && originInfo.ts) || (cState && cState.ts) || null,
+      version: 1
+    };
+  }
+
+  function recordLocalVisitAnalytics(cfg, durationDeltaMs) {
+    if (!hasAnalyticsConsent()) return;
+    try {
+      var raw = safeLsGet(VISIT_ANALYTICS_KEY);
+      var store = raw ? JSON.parse(raw) : null;
+      if (!store || typeof store !== "object") {
+        store = { totalVisits: 0, pages: {}, referrers: {}, consent: null };
+      }
+      if (!store.pages || typeof store.pages !== "object") store.pages = {};
+      if (!store.referrers || typeof store.referrers !== "object") store.referrers = {};
+      store.consent = buildConsentMeta();
+
+      var host = (window.location && window.location.hostname) || "unknown";
+      var pathname = (window.location && window.location.pathname) || "/";
+      var key = host + pathname;
+      var nowIso = new Date().toISOString();
+
+      var entry = store.pages[key] || {
+        key: key,
+        host: host,
+        path: pathname,
+        title: (document.title || pathname).slice(0, 80),
+        site: (cfg && cfg.site) || host,
+        visits: 0,
+        totalDurationMs: 0,
+        lastVisitedAt: nowIso
+      };
+
+      if (typeof durationDeltaMs === "number" && durationDeltaMs >= 0) {
+        entry.totalDurationMs = (entry.totalDurationMs || 0) + Math.round(durationDeltaMs);
+        entry.lastVisitedAt = nowIso;
+      } else {
+        entry.visits = (entry.visits || 0) + 1;
+        entry.lastVisitedAt = nowIso;
+        if (document.title) entry.title = document.title.slice(0, 80);
+        store.totalVisits = (store.totalVisits || 0) + 1;
+
+        var refKey = "direct";
+        try {
+          if (document.referrer) {
+            refKey = new URL(document.referrer).hostname || "direct";
+          }
+        } catch (e) {
+          refKey = "other";
+        }
+        store.referrers[refKey] = (store.referrers[refKey] || 0) + 1;
+      }
+      store.pages[key] = entry;
+
+      // Bound stored pages map to 60 entries
+      var keys = Object.keys(store.pages);
+      if (keys.length > 60) {
+        keys.sort(function (a, b) {
+          return (store.pages[b].visits || 0) - (store.pages[a].visits || 0);
+        });
+        var trimmed = {};
+        for (var i = 0; i < 60; i++) trimmed[keys[i]] = store.pages[keys[i]];
+        store.pages = trimmed;
+      }
+      safeLsSet(VISIT_ANALYTICS_KEY, JSON.stringify(store));
+    } catch (e) {}
+  }
+
+  function clearVisitAnalyticsIfRevoked() {
+    if (!hasAnalyticsConsent()) {
+      safeLsDel(VISIT_ANALYTICS_KEY);
+      safeLsDel(CONSENT_ORIGIN_KEY);
+    }
+  }
+
   function buildBasePayload(config, eventName) {
     return {
       site: config.site || "analytics-lab",
@@ -241,6 +460,7 @@
       userAgent: navigator.userAgent || null,
       language: navigator.language || null,
       platform: navigator.platform || null,
+      consent: buildConsentMeta(),
       device: {
         width: window.innerWidth || null,
         height: window.innerHeight || null,
@@ -406,6 +626,7 @@
       if (isDebug()) console.log("[Analytics] Init (Consent Granted):", cfg.baseEvent, "site:", cfg.site, "endpoint:", cfg.endpoint);
 
       // Initial visit
+      recordLocalVisitAnalytics(cfg);
       sendAnalyticsEvent(cfg, cfg.baseEvent + "_visit");
 
       // Time-on-page on unload
@@ -413,6 +634,7 @@
         if (!hasAnalyticsConsent()) return;
         var durationMs = Date.now() - pageLoadMs;
         if (durationMs >= 0 && durationMs < 24 * 60 * 60 * 1000) {
+          recordLocalVisitAnalytics(cfg, durationMs);
           sendAnalyticsEvent(cfg, cfg.baseEvent + "_unload", {
             durationMs: durationMs
           });
@@ -423,9 +645,48 @@
     }
   }
 
+  if (window.SiteConsent && typeof window.SiteConsent === "object") {
+    var origSet = window.SiteConsent.set;
+    if (typeof origSet === "function") {
+      window.SiteConsent.set = function () {
+        var res = origSet.apply(window.SiteConsent, arguments);
+        clearVisitAnalyticsIfRevoked();
+        return res;
+      };
+    }
+    var origReset = window.SiteConsent.reset;
+    if (typeof origReset === "function") {
+      window.SiteConsent.reset = function () {
+        var res = origReset.apply(window.SiteConsent, arguments);
+        clearVisitAnalyticsIfRevoked();
+        return res;
+      };
+    }
+    window.SiteConsent.getVisitAnalytics = function () {
+      var consented = hasAnalyticsConsent();
+      if (!consented) {
+        return { consented: false, consent: null, totalVisits: 0, pages: {}, referrers: {} };
+      }
+      try {
+        var raw = safeLsGet(VISIT_ANALYTICS_KEY);
+        var parsed = raw ? JSON.parse(raw) : {};
+        return {
+          consented: true,
+          consent: parsed.consent || buildConsentMeta(),
+          totalVisits: parsed.totalVisits || 0,
+          pages: parsed.pages || {},
+          referrers: parsed.referrers || {}
+        };
+      } catch (e) {
+        return { consented: true, consent: buildConsentMeta(), totalVisits: 0, pages: {}, referrers: {} };
+      }
+    };
+  }
+
   window.initAnalyticsTracking = function initAnalyticsTracking(options) {
     pendingInitOptions = options || {};
     ensureConsentUI();
+    clearVisitAnalyticsIfRevoked();
     if (hasAnalyticsConsent()) {
       startAnalyticsNow(pendingInitOptions);
     } else if (isDebug()) {

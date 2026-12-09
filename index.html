@@ -10,14 +10,9 @@
 			(function () {
 				var h = location.hostname || "";
 				var p = location.pathname || "";
-				/* Canonical admin UI lives on the main Pages host (same repo) */
+				/* Canonical admin UI lives on the main Pages host (same repo); keep base domain on index.html */
 				if (h === "admin.sumit.indevs.in" && (p === "/" || p === "" || p === "/index.html")) {
 					location.replace("https://sumit.indevs.in/admin/index.html");
-					return;
-				}
-				// Skip landing preloader if visited in this browser session
-				if (sessionStorage.getItem('index_visited') && !new URLSearchParams(window.location.search).get('landing')) {
-					location.replace("pages/homepage.html");
 				}
 			})();
 		</script>
@@ -113,17 +108,27 @@
 			(function() {
 				var loader = document.getElementById('greeting-preloader');
 				var greetingText = document.getElementById('greeting-text');
-				if (sessionStorage.getItem('index_visited')) {
+				var helloShown = false;
+				try {
+					helloShown = sessionStorage.getItem('hello_shown') === '1' || sessionStorage.getItem('index_visited') === 'true';
+				} catch (e) {}
+
+				if (helloShown) {
 					if (loader) {
 						loader.style.display = 'none';
 						loader.remove();
 					}
+					window.addEventListener('load', function () {
+						setTimeout(function () {
+							document.body.classList.remove('is-preload');
+						}, 80);
+					});
 				} else {
 					document.body.classList.add('is-preload-overlay');
 					document.body.style.overflow = 'hidden';
 					var greetings = ["Hello", "你好", "নমস্কার", "こんにちは", "नमस्कार", "привет", "مرحبا", "Hola"];
 					var currentIdx = 0;
-					
+
 					function cycleGreetings() {
 						setTimeout(function() {
 							currentIdx = 1;
@@ -139,10 +144,10 @@
 									clearInterval(interval);
 									checkCompletionAndHide();
 								}
-							}, 200);
-						}, 1000);
+							}, 180);
+						}, 800);
 					}
-					
+
 					function checkCompletionAndHide() {
 						if (document.readyState === 'complete') {
 							hideLoader();
@@ -150,17 +155,22 @@
 							window.addEventListener('load', hideLoader);
 						}
 					}
-					
+
 					function hideLoader() {
 						if (loader) {
+							try { sessionStorage.setItem('hello_shown', '1'); } catch (e) {}
+							// Reveal landing transition just as preloader begins fading out so visitor sees the full index transition cleanly
+							document.body.style.overflow = '';
+							document.body.classList.remove('is-preload-overlay');
+							requestAnimationFrame(function() {
+								setTimeout(function() {
+									document.body.classList.remove('is-preload');
+									window.dispatchEvent(new Event('preloader_finished'));
+								}, 120);
+							});
 							loader.style.opacity = '0';
 							setTimeout(function() {
 								loader.remove();
-								document.body.style.overflow = '';
-								document.body.classList.remove('is-preload-overlay');
-								document.body.classList.remove('is-preload');
-								sessionStorage.setItem('index_visited', 'true');
-								window.dispatchEvent(new Event('preloader_finished'));
 							}, 500);
 						}
 					}
@@ -251,39 +261,8 @@
 				});
 			</script>
 			<script>
-				// Keep landing transition effect:
-				// show index first, then auto-redirect after the arrow animation.
-				var PRELOAD_DELAY_MS = 50;
-				var ARROW_TRANSITION_MS = 200;
-				var DELAY_AFTER_ARROW_MS = 400; // Snappy redirect!
-
-				window.addEventListener('load', function() {
-					var params = new URLSearchParams(window.location.search || '');
-					// Allow manual/audit mode without redirect.
-					if (params.get('landing') === '1') return;
-
-					var cta = document.querySelector('#banner .more.scrolly');
-					if (!cta) return;
-
-					var navigated = false;
-					cta.addEventListener('click', function() { navigated = true; });
-
-					function startRedirectTimer() {
-						setTimeout(function() {
-							if (navigated) return;
-							setTimeout(function() {
-								if (!navigated) window.location.href = 'pages/homepage.html';
-							}, DELAY_AFTER_ARROW_MS);
-						}, PRELOAD_DELAY_MS + ARROW_TRANSITION_MS);
-					}
-
-					// If preloader is active, wait for it to finish. Otherwise, start immediately.
-					if (sessionStorage.getItem('index_visited')) {
-						window.location.href = 'pages/homepage.html';
-					} else {
-						window.addEventListener('preloader_finished', startRedirectTimer);
-					}
-				});
+				// Keep landing page viewable on base URL and allow manual navigation to pages/homepage.html via the Portfolio CTA.
+				// (Removed auto-redirect so visiting "/" or pressing Back always lets visitors view the landing transition cleanly.)
 			</script>
 			<script src="assets/js/admin-embed-bootstrap.js" defer></script>
 	</body>

@@ -78,8 +78,17 @@
           <p id="stat-draft-branch" class="text-slate-100">-</p>
         </div>
         <div class="rounded border border-slate-700 p-3 md:col-span-2">
-          <p class="text-slate-400 text-xs">Cloudflare traffic</p>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <p class="text-slate-400 text-xs">Cloudflare Traffic, Consent Origin &amp; Top Pages</p>
+            <div class="flex flex-wrap gap-2 text-[11px]">
+              <a href="https://events.colab.indevs.in/dashboard?site=portfolio" target="_blank" rel="noopener noreferrer" class="rounded bg-indigo-700/80 hover:bg-indigo-600 px-2 py-0.5 text-white">Portfolio Events ↗</a>
+              <a href="https://events.colab.indevs.in/dashboard?site=all" target="_blank" rel="noopener noreferrer" class="rounded bg-slate-700 hover:bg-slate-600 px-2 py-0.5 text-slate-100">All Sites ↗</a>
+              <a href="https://colab.indevs.in/pages/docs.html#sitemap-analytics" target="_blank" rel="noopener noreferrer" class="rounded bg-slate-700 hover:bg-slate-600 px-2 py-0.5 text-slate-100">Sitemap Analytics ↗</a>
+            </div>
+          </div>
           <p id="stat-traffic" class="text-slate-100">Not configured</p>
+          <div id="stat-consent-origin" class="mt-2 text-xs text-slate-300"></div>
+          <div id="stat-top-pages" class="mt-2 space-y-1 text-xs text-slate-300"></div>
         </div>
       </div>
     </section>
