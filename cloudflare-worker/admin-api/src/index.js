@@ -23,7 +23,7 @@
         // without requiring GitHub Pages to serve that hostname.
         // This only works if Cloudflare routes these hosts to this Worker.
         if (host === "admin.sumit.indevs.in" || host === "event.sumit.indevs.in") {
-          const target = env.ADMIN_UI_REDIRECT || "https://event.sumit.indevs.in/admin/index.html";
+          const target = env.ADMIN_UI_REDIRECT || "https://admin.sumit.indevs.in/admin/index.html";
           const headers = new Headers();
           headers.set("Location", target);
           return new Response(null, { status: 302, headers });
@@ -40,6 +40,13 @@
         }
         if (pathname === "/api/admin/auth/logout") {
           return withCors(request, env, await logout(request, env));
+        }
+        if (pathname === "/api/public/config" && request.method === "GET") {
+          return withCors(request, env, json({
+            ok: true,
+            github_username: env.GITHUB_REPO_OWNER || "Sumit-SSC",
+            github_repo: `${env.GITHUB_REPO_OWNER}/${env.GITHUB_REPO_NAME}` || "Sumit-SSC/Sumit-SSC.github.io"
+          }));
         }
         if (pathname === "/api/admin/session") {
           return withCors(request, env, await getSessionStatus(request, env));
@@ -205,12 +212,28 @@
     return payload;
   }
 
-  function makeCookie(name, value, maxAgeSeconds) {
-    return `${name}=${encodeURIComponent(value)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAgeSeconds}`;
+  function makeCookie(name, value, maxAgeSeconds, request) {
+    let domainAttr = "";
+    if (request) {
+      const url = new URL(request.url);
+      const host = url.hostname;
+      if (host.endsWith(".sumit.indevs.in")) {
+        domainAttr = "; Domain=.sumit.indevs.in";
+      }
+    }
+    return `${name}=${encodeURIComponent(value)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAgeSeconds}${domainAttr}`;
   }
 
-  function clearCookie(name) {
-    return `${name}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`;
+  function clearCookie(name, request) {
+    let domainAttr = "";
+    if (request) {
+      const url = new URL(request.url);
+      const host = url.hostname;
+      if (host.endsWith(".sumit.indevs.in")) {
+        domainAttr = "; Domain=.sumit.indevs.in";
+      }
+    }
+    return `${name}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0${domainAttr}`;
   }
 
   function formatIstTimestamp(ms = Date.now()) {
@@ -243,7 +266,7 @@
 
     const headers = new Headers();
     headers.set("Location", githubUrl.toString());
-    headers.append("set-cookie", makeCookie(COOKIE_STATE, signedState, 600));
+    headers.append("set-cookie", makeCookie(COOKIE_STATE, signedState, 600, request));
     return new Response(null, { status: 302, headers });
   }
 
@@ -296,15 +319,15 @@
     }
     const headers = new Headers();
     headers.set("Location", successRedirect);
-    headers.append("set-cookie", makeCookie(COOKIE_SESSION, sessionToken, SESSION_TTL_SECONDS));
-    headers.append("set-cookie", clearCookie(COOKIE_STATE));
+    headers.append("set-cookie", makeCookie(COOKIE_SESSION, sessionToken, SESSION_TTL_SECONDS, request));
+    headers.append("set-cookie", clearCookie(COOKIE_STATE, request));
     return new Response(null, { status: 302, headers });
   }
 
-  async function logout() {
+  async function logout(request, env) {
     const headers = new Headers(JSON_HEADERS);
-    headers.append("set-cookie", clearCookie(COOKIE_SESSION));
-    headers.append("set-cookie", clearCookie(COOKIE_GATE));
+    headers.append("set-cookie", clearCookie(COOKIE_SESSION, request));
+    headers.append("set-cookie", clearCookie(COOKIE_GATE, request));
     return new Response(JSON.stringify({ ok: true }), { status: 200, headers });
   }
 
@@ -339,7 +362,7 @@
       env.SESSION_SIGNING_KEY
     );
     const headers = new Headers(JSON_HEADERS);
-    headers.append("set-cookie", makeCookie(COOKIE_GATE, token, GATE_TTL_SECONDS));
+    headers.append("set-cookie", makeCookie(COOKIE_GATE, token, GATE_TTL_SECONDS, request));
     return new Response(JSON.stringify({ ok: true, required: true, verified: true }), { status: 200, headers });
   }
 
@@ -373,16 +396,31 @@
       return json({ ok: false, error: "Admin password verification required" }, 401);
     }
     const baseBranch = getContentBaseBranch(env);
+    
+    // Diagnostic tracking
+    const debug = {
+      baseBranch,
+      repoOwner: env.GITHUB_REPO_OWNER,
+      repoName: env.GITHUB_REPO_NAME,
+      hasToken: !!env.GITHUB_TOKEN_FOR_CONTENT_WRITES,
+      tokenLength: env.GITHUB_TOKEN_FOR_CONTENT_WRITES ? env.GITHUB_TOKEN_FOR_CONTENT_WRITES.length : 0
+    };
+
     const pagesRes = await githubApi(
       env,
       `/contents/pages?ref=${encodeURIComponent(baseBranch)}`
     );
+    
+    debug.pagesStatus = pagesRes.status;
+    
     let htmlPages = [];
     if (pagesRes.ok) {
       const arr = await pagesRes.json();
       if (Array.isArray(arr)) {
         htmlPages = arr.filter((f) => f.type === "file" && String(f.name).endsWith(".html"));
       }
+    } else {
+      debug.pagesError = await pagesRes.text().catch(() => "");
     }
 
     const totalHtmlBytes = htmlPages.reduce((sum, f) => sum + Number(f.size || 0), 0);
@@ -391,6 +429,9 @@
       env,
       `/commits?sha=${encodeURIComponent(baseBranch)}&per_page=1`
     );
+    
+    debug.commitsStatus = lastCommitRes.status;
+    
     let lastCommit = null;
     if (lastCommitRes.ok) {
       const rows = await lastCommitRes.json();
@@ -404,6 +445,8 @@
           atIst: iso ? formatIstTimestamp(Date.parse(iso)) : null
         };
       }
+    } else {
+      debug.commitsError = await lastCommitRes.text().catch(() => "");
     }
 
     const traffic = await getCloudflareTrafficLast24h(env);
@@ -421,7 +464,8 @@
         draftBranch: env.CONTENT_DRAFT_BRANCH || "content/drafts",
         lastCommit
       },
-      traffic
+      traffic,
+      debug
     });
   }
 
@@ -524,7 +568,7 @@
     if (firstAllowedOrigin) {
       return `${firstAllowedOrigin}/admin/index.html`;
     }
-    return "https://event.sumit.indevs.in/admin/index.html";
+    return "https://admin.sumit.indevs.in/admin/index.html";
   }
 
   const BACKUPS_DIR = "data/_admin_backups";
@@ -535,6 +579,11 @@
     if (target === "homepage") return "data/homepage-content.json";
     if (target === "homepageUi") return HOMEPAGE_UI_PATH;
     if (target === "siteTheme") return "data/site-theme.json";
+    if (target === "about") return "pages/about.html";
+    if (target === "resume") return "pages/resume.html";
+    if (target === "contact") return "pages/contact.html";
+    if (target === "playground") return "pages/playground.html";
+    if (target === "index") return "index.html";
     throw new Error("Unsupported target");
   }
 
@@ -1115,7 +1164,7 @@
     if (!user) return json({ ok: false, error: "Unauthorized" }, 401);
     const body = await request.json();
     const target = body.target;
-    if (!target || !["projects", "caseStudies", "homepage", "homepageUi", "siteTheme"].includes(target)) {
+    if (!target || !["projects", "caseStudies", "homepage", "homepageUi", "siteTheme", "about", "resume"].includes(target)) {
       return json({ ok: false, error: "Invalid or missing target" }, 400);
     }
     const path = mapTargetPath(target);

@@ -1941,8 +1941,8 @@ function renderProject(project, caseStudy, contentFromFile) {
           <span class="text-white/90">${project.category || "Analytics"}</span>
           ${project.date ? ` • <span class="text-white/80">${project.date}</span>` : ""}
         </div>
-        <h1 class="text-4xl md:text-6xl font-bold text-white mb-6">${project.title}</h1>
-        <p class="text-xl text-white/90 max-w-2xl mx-auto mb-8">${project.short_description || ""}</p>
+        <h1 id="project-hero-title" class="text-4xl md:text-6xl font-bold text-white mb-6">${project.title}</h1>
+        <p id="project-hero-desc" class="text-xl text-white/90 max-w-2xl mx-auto mb-8">${project.short_description || ""}</p>
         ${
           outcomeBullets.length
             ? `
@@ -2012,6 +2012,7 @@ function renderProject(project, caseStudy, contentFromFile) {
     // Heavy embeds (PDF/video) are click-to-load for faster initial rendering.
     initTapToLoadEmbeds(main);
     initScrollAnimations(main);
+    initCodeCopyButtons(main);
   }
 
   // Generate TOC
@@ -2262,7 +2263,8 @@ function streamlitEmbed(url) {
   return tapToLoadEmbedBlock({
     url: `${url}?embed=true`,
     title: 'Streamlit App',
-    kind: 'iframe'
+    kind: 'iframe',
+    className: 'embed-streamlit'
   });
 }
 
@@ -2271,7 +2273,8 @@ function powerBiBlock(embedUrl, downloadPath, project = null) {
     return tapToLoadEmbedBlock({
       url: embedUrl,
       title: 'Power BI Dashboard',
-      kind: 'iframe'
+      kind: 'iframe',
+      className: 'embed-powerbi'
     });
   } else if (downloadPath) {
     const resolvedUrl = project ? resolveAssetUrl(project, downloadPath) : downloadPath;
@@ -2430,6 +2433,39 @@ function initTapToLoadEmbeds(root) {
       }
       block.dataset.loaded = '1';
     });
+  });
+}
+
+function initCodeCopyButtons(root) {
+  const scope = root && root.querySelectorAll ? root : document;
+  const preBlocks = scope.querySelectorAll("pre");
+  preBlocks.forEach((pre) => {
+    if (pre.parentNode.classList.contains("code-block-wrapper")) return;
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "code-block-wrapper";
+    pre.parentNode.insertBefore(wrapper, pre);
+    wrapper.appendChild(pre);
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "code-copy-btn";
+    btn.textContent = "Copy";
+    wrapper.appendChild(btn);
+
+    btn.onclick = () => {
+      const codeText = pre.querySelector("code")?.textContent || pre.textContent || "";
+      navigator.clipboard.writeText(codeText).then(() => {
+        btn.textContent = "Copied!";
+        btn.classList.add("copied");
+        setTimeout(() => {
+          btn.textContent = "Copy";
+          btn.classList.remove("copied");
+        }, 2000);
+      }).catch((err) => {
+        console.error("Failed to copy code: ", err);
+      });
+    };
   });
 }
 
@@ -2991,3 +3027,45 @@ function initContactForm() {
     }
   });
 }
+
+// Dynamic Global Config fetcher to avoid hardcoding GitHub Usernames
+window.getSiteConfig = async function() {
+  const CACHE_KEY = "site_global_config_cache";
+  const CACHE_TIME_KEY = "site_global_config_cache_time";
+  const CACHE_TTL = 12 * 60 * 60 * 1000; // 12 hours caching
+  
+  const now = Date.now();
+  const cachedData = localStorage.getItem(CACHE_KEY);
+  const cachedTime = localStorage.getItem(CACHE_TIME_KEY);
+  
+  if (cachedData && cachedTime && (now - Number(cachedTime) < CACHE_TTL)) {
+    try {
+      return JSON.parse(cachedData);
+    } catch (_) {}
+  }
+  
+  try {
+    const res = await fetch("https://admin-api.sumit.indevs.in/api/public/config");
+    const data = await res.json();
+    if (data && data.ok) {
+      const config = {
+        username: data.github_username || "Sumit-SSC",
+        repo: data.github_repo || "Sumit-SSC/Sumit-SSC.github.io"
+      };
+      localStorage.setItem(CACHE_KEY, JSON.stringify(config));
+      localStorage.setItem(CACHE_TIME_KEY, String(now));
+      return config;
+    }
+  } catch (e) {
+    console.warn("Failed to fetch site config, using fallback.", e);
+  }
+  
+  // Return fallback if fetch fails and no cache exists
+  if (cachedData) {
+    try { return JSON.parse(cachedData); } catch (_) {}
+  }
+  return {
+    username: "Sumit-SSC",
+    repo: "Sumit-SSC/Sumit-SSC.github.io"
+  };
+};

@@ -9,9 +9,9 @@
 
 :root {
   /* Brand (accent themes may override primary/accent via JS) */
-  --primary: #3B4CCA;
+  --primary: #4f46e5;
   --secondary: #64748B;
-  --accent: #2CB1A6;
+  --accent: #0d9488;
   --site-font-family: Inter, system-ui, sans-serif;
   --site-base-font-size: 16px;
 
@@ -3213,11 +3213,11 @@ body {
   color: var(--text-primary) !important;
 }
 
-a {
+a:not([class]) {
   color: var(--text-secondary);
 }
 
-a:hover {
+a:not([class]):hover {
   color: var(--accent-primary);
 }
 
@@ -3772,13 +3772,7 @@ html.dark-theme .lightdash-journey__year-header-label,
     grid-template-columns: repeat(5, minmax(44px, 1fr));
   }
 }
-a {
-  color: var(--text-secondary);
-}
-
-a:hover {
-  color: var(--accent-primary);
-}
+/* Scoped unclassed link overrides are managed in the theme consistency section above */
 
 /* Tailwind migration cleanup:
    avoid global utility remapping so page-level Tailwind classes can render as intended.
@@ -5326,3 +5320,420 @@ html.dark-theme .skills-page #skills-container img,
     gap: 0.45rem !important;
   }
 }
+
+/* ------------------------------------------------------------------
+   Pre & Code blocks for technical write-ups (Medium-style)
+   ------------------------------------------------------------------ */
+pre {
+  background-color: #0f172a !important; /* Slate 900 */
+  color: #f1f5f9 !important;            /* Slate 100 */
+  padding: 1.25rem !important;
+  border-radius: 0.75rem !important;
+  overflow-x: auto !important;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important;
+  font-size: 0.875rem !important;
+  line-height: 1.7 !important;
+  margin: 1.5rem 0 !important;
+  border: 1px solid #1e293b !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05) !important;
+}
+
+body.light pre {
+  background-color: #f8fafc !important; /* Slate 50 */
+  color: #0f172a !important;            /* Slate 900 */
+  border-color: #e2e8f0 !important;
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important;
+  background-color: rgba(15, 23, 42, 0.08) !important;
+  color: #b91c1c !important; /* Crimson 700 accent for code text */
+  padding: 0.2rem 0.4rem !important;
+  border-radius: 0.375rem !important;
+  font-size: 0.85em !important;
+  font-weight: 500 !important;
+}
+
+body.dark code {
+  background-color: rgba(241, 245, 249, 0.12) !important;
+  color: #fda4af !important; /* Rose 300 accent for dark mode */
+}
+
+pre code {
+  background-color: transparent !important;
+  color: inherit !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  font-size: inherit !important;
+  font-weight: inherit !important;
+}
+
+/* ------------------------------------------------------------------
+   Mobile-only scroll snapping for featured project rows
+   ------------------------------------------------------------------ */
+@media (max-width: 640px) {
+  .featured-split-row {
+    display: flex !important;
+    overflow-x: auto !important;
+    scroll-snap-type: x mandatory !important;
+    -webkit-overflow-scrolling: touch !important;
+    gap: 16px !important;
+    padding: 8px 16px 20px 16px !important;
+    margin-left: -16px !important;
+    margin-right: -16px !important;
+    scrollbar-width: none !important; /* Firefox */
+  }
+  .featured-split-row::-webkit-scrollbar {
+    display: none !important; /* Chrome, Safari, Opera */
+  }
+  .featured-split-row .featured-card,
+  .featured-split-row .featured-empty {
+    flex: 0 0 85% !important; /* Peek at the next card */
+    scroll-snap-align: start !important;
+    min-height: 280px !important;
+    margin-bottom: 0 !important;
+  }
+}
+
+/* ==================================================================
+   Medium-Style Article Typography & Elements for Project Details
+   ================================================================== */
+#project-main {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+}
+
+#project-main p {
+  font-size: 1.125rem !important; /* 18px */
+  line-height: 1.8 !important;
+  margin-bottom: 1.5rem !important;
+  color: var(--text-primary-light) !important;
+}
+body.dark #project-main p {
+  color: var(--text-primary-dark) !important;
+}
+
+#project-main h2 {
+  font-size: 1.8rem !important;
+  font-weight: 700 !important;
+  margin-top: 2rem !important;
+  margin-bottom: 1rem !important;
+  color: var(--text-primary-light) !important;
+  line-height: 1.3 !important;
+}
+body.dark #project-main h2 {
+  color: var(--text-primary-dark) !important;
+}
+
+#project-main h3 {
+  font-size: 1.4rem !important;
+  font-weight: 600 !important;
+  margin-top: 1.75rem !important;
+  margin-bottom: 0.75rem !important;
+  color: var(--text-primary-light) !important;
+}
+body.dark #project-main h3 {
+  color: var(--text-primary-dark) !important;
+}
+
+#project-main ul, #project-main ol {
+  margin-bottom: 1.5rem !important;
+  padding-left: 1.5rem !important;
+}
+#project-main li {
+  font-size: 1.125rem !important;
+  line-height: 1.7 !important;
+  margin-bottom: 0.5rem !important;
+  list-style-type: disc !important;
+}
+
+#project-main pre {
+  background: #1e293b !important; /* Slate 800 */
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 8px !important;
+  padding: 1.25rem !important;
+  margin: 1.75rem 0 !important;
+  overflow-x: auto !important;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.15) !important;
+}
+
+#project-main pre code {
+  color: #cbd5e1 !important; /* Slate 300 */
+  font-size: 0.95rem !important;
+  line-height: 1.5 !important;
+  background: transparent !important;
+  padding: 0 !important;
+}
+
+#project-main code:not(pre code) {
+  background: rgba(148, 163, 184, 0.15) !important;
+  color: #ef4444 !important; /* Standout soft red for inline code */
+  padding: 0.2rem 0.4rem !important;
+  border-radius: 4px !important;
+  font-size: 0.9rem !important;
+  font-family: monospace !important;
+}
+body.dark #project-main code:not(pre code) {
+  color: #f87171 !important;
+  background: rgba(148, 163, 184, 0.25) !important;
+}
+
+#project-main blockquote {
+  border-left: 4px solid var(--accent) !important;
+  padding-left: 1.25rem !important;
+  font-style: italic !important;
+  margin: 1.75rem 0 !important;
+  color: var(--text-secondary-light) !important;
+}
+body.dark #project-main blockquote {
+  color: var(--text-secondary-dark) !important;
+}
+
+/* Code block relative wrapper for copy button positioning */
+.code-block-wrapper {
+  position: relative !important;
+  margin: 1.75rem 0 !important;
+}
+
+.code-block-wrapper pre {
+  margin: 0 !important; /* Managed by wrapper */
+}
+
+/* Copy button styles */
+.code-copy-btn {
+  position: absolute !important;
+  top: 10px !important;
+  right: 10px !important;
+  background: rgba(30, 41, 59, 0.75) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  color: #94a3b8 !important; /* Slate 400 */
+  padding: 4px 10px !important;
+  border-radius: 6px !important;
+  font-size: 11px !important;
+  font-family: var(--site-font-family), system-ui, sans-serif !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  opacity: 0;
+  transition: opacity 0.25s ease-in-out, background 0.15s, color 0.15s !important;
+  z-index: 10 !important;
+  outline: none !important;
+}
+
+.code-block-wrapper:hover .code-copy-btn {
+  opacity: 1 !important;
+}
+
+.code-copy-btn:hover {
+  background: #334155 !important;
+  color: #f8fafc !important;
+}
+
+.code-copy-btn.copied {
+  background: #10b981 !important;
+  color: #ffffff !important;
+  border-color: #10b981 !important;
+  opacity: 1 !important;
+}
+
+/* ==========================================
+   Mobile-First App-like Layout Enhancements
+   ========================================== */
+
+/* 1. Resume page PDF card fallback for mobile */
+@media (max-width: 639px) {
+  .resume-mobile-card {
+    display: block !important;
+    text-align: center;
+    padding: 1.5rem 1rem;
+    background: transparent;
+  }
+}
+
+/* 2. Streamlit and Power BI tall aspect ratio embeds on mobile */
+@media (max-width: 639px) {
+  .embed-container.embed-streamlit,
+  .embed-container.embed-powerbi {
+    padding-top: 0 !important;
+    height: 520px !important;
+  }
+}
+
+/* 3. Lightdash journey timeline left-aligned axis on mobile */
+@media (max-width: 639px) {
+  .lightdash-journey {
+    padding-left: 0.5rem !important;
+    padding-right: 0.5rem !important;
+  }
+  /* Show axis line on the left */
+  .lightdash-journey__axis {
+    display: block !important;
+    position: absolute !important;
+    left: 24px !important;
+    top: 70px !important;
+    bottom: 20px !important;
+    width: 2px !important;
+    margin-left: 0 !important;
+    background: repeating-linear-gradient(
+      to bottom,
+      #4f46e5 0,
+      #4f46e5 6px,
+      transparent 6px,
+      transparent 10px
+    ) !important;
+    z-index: 1 !important;
+  }
+  .dark-theme .lightdash-journey__axis,
+  html.dark-theme .lightdash-journey__axis {
+    background: repeating-linear-gradient(
+      to bottom,
+      #818cf8 0,
+      #818cf8 6px,
+      transparent 6px,
+      transparent 10px
+    ) !important;
+  }
+  /* Rows flex container */
+  .lightdash-journey__row {
+    display: flex !important;
+    flex-direction: column !important;
+    position: relative !important;
+    padding-left: 50px !important;
+    margin-bottom: 2.25rem !important;
+    gap: 0.75rem !important;
+  }
+  /* Reorder card above media */
+  .lightdash-journey__left {
+    order: 2 !important; /* media is second */
+    padding: 0 !important;
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+  }
+  .lightdash-journey__right {
+    order: 1 !important; /* card is first */
+    padding: 0 !important;
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+  }
+  /* Year node circle on the left line */
+  .lightdash-journey__node {
+    position: absolute !important;
+    left: 8px !important;
+    top: 6px !important;
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 50% !important;
+    font-size: 0.75rem !important;
+    z-index: 2 !important;
+    margin: 0 !important;
+    border: 2px solid #4f46e5 !important;
+    background: #fff !important;
+    color: #1f2937 !important;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    order: unset !important;
+  }
+  .dark-theme .lightdash-journey__node,
+  html.dark-theme .lightdash-journey__node {
+    background: #1f2937 !important;
+    border-color: #818cf8 !important;
+    color: #fff !important;
+  }
+  /* Clean left accent border on cards */
+  .lightdash-journey__card {
+    border-left: 3px solid #4f46e5 !important;
+    border-radius: 4px 12px 12px 4px !important;
+    padding: 1rem !important;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05) !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  .dark-theme .lightdash-journey__card {
+    border-color: #818cf8 !important;
+  }
+  /* Year header alignment */
+  .lightdash-journey__year-header {
+    justify-content: flex-start !important;
+    padding-left: 50px !important;
+    margin-bottom: 1.25rem !important;
+  }
+  .lightdash-journey__year-header-label {
+    font-size: 0.95rem !important;
+  }
+}
+
+/* ========================================================
+   Strict Single-Line Mobile Header Layout & Truncation Fix
+   ======================================================== */
+
+@media (max-width: 900px) {
+  /* Force direct parent container to be a strict flex row and NEVER wrap */
+  #nav.nav-single-line .container > div.flex,
+  #nav.nav-single-line .container > div {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    gap: 0.25rem !important;
+  }
+
+  /* Force brand name to wrap vertically to two lines instead of truncating with ellipsis */
+  #nav.nav-single-line .nav-brand {
+    font-size: 1.05rem !important;
+    font-weight: 700 !important;
+    white-space: normal !important; /* Allow wraps on small screens */
+    word-wrap: break-word !important;
+    max-width: 48% !important; /* Reserve space for buttons on the right */
+    line-height: 1.2 !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    flex-shrink: 1 !important;
+    margin: 0 !important;
+    padding: 0.25rem 0 !important;
+  }
+
+  /* Place quick buttons side-by-side with the burger menu on the far right */
+  #nav.nav-single-line .site-nav-quick {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 0.3rem !important;
+    margin-left: auto !important;
+    margin-right: 0.3rem !important;
+    flex-shrink: 0 !important;
+  }
+
+  #nav.nav-single-line .site-nav-burger {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 0 !important;
+    flex-shrink: 0 !important;
+    width: 2.15rem !important;
+    height: 2.15rem !important;
+    border-radius: 0.375rem !important;
+  }
+
+  #nav.nav-single-line .site-nav-quick-link {
+    width: 1.85rem !important;
+    height: 1.85rem !important;
+    border-radius: 0.375rem !important;
+    margin: 0 !important;
+    flex-shrink: 0 !important;
+  }
+}
+
+@media (max-width: 400px) {
+  /* On very narrow viewports, hide some secondary quick links to prevent overlap */
+  #nav.nav-single-line .site-nav-quick a[href="about.html"],
+  #nav.nav-single-line .site-nav-quick a[href="contact.html"] {
+    display: none !important;
+  }
+}
+
+
+

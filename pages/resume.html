@@ -43,7 +43,7 @@
 							<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
 						</a></li>
 						<li><a href="https://www.kaggle.com/mitsu00" target="_blank" class="text-gray-600 dark:text-gray-300 hover:text-primary transition-colors" aria-label="Kaggle">
-							<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M21.5 0h-4L11 7.8V0H6v24h5v-7.4l6.8 7.4h4.7L15 12.3z"></path></svg>
+							<i class="fab fa-kaggle w-5 h-5"></i>
 						</a></li>
 						<li><a href="https://medium.com/@sumitsc.work" target="_blank" class="text-gray-600 dark:text-gray-300 hover:text-primary transition-colors" aria-label="Medium">
 							<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M13.54 12a6.8 6.8 0 01-6.77 6.82A6.8 6.8 0 010 12a6.8 6.8 0 016.77-6.82A6.8 6.8 0 0113.54 12zM20.96 12c0 3.54-1.51 6.42-3.38 6.42-1.87 0-3.39-2.88-3.39-6.42s1.52-6.42 3.39-6.42 3.38 2.88 3.38 6.42M24 12c0 3.17-.53 5.75-1.19 5.75-.66 0-1.19-2.58-1.19-5.75s.53-5.75 1.19-5.75C23.47 6.25 24 8.83 24 12z"/></svg>
@@ -96,27 +96,64 @@
 				<div id="resume-container" class="relative">
 					<!-- Actual Resume (default visible) -->
 					<div id="actual-resume" class="resume-view-panel">
-						<div class="flex justify-between items-center mb-4">
+						<div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4">
 							<h3 class="text-xl font-bold text-gray-800 dark:text-gray-100">My Resume</h3>
-							<button id="show-portfolio" class="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors text-sm font-medium tap-ripple-target">
-								View Portfolio
-								<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-									<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-								</svg>
-							</button>
+							<div class="flex flex-wrap gap-2 w-full sm:w-auto">
+								<a href="../assets/files/Resume.pdf" target="_blank" download class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-primary text-white hover:bg-opacity-90 transition-colors text-sm font-medium">
+									<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+									Download PDF
+								</a>
+								<button id="show-portfolio" class="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors text-sm font-medium tap-ripple-target">
+									View Portfolio Report
+									<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+										<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+									</svg>
+								</button>
+							</div>
 						</div>
-						<div class="bg-gray-100 dark:bg-gray-700 rounded-lg p-4" style="height: 800px;">
-							<embed src="../assets/files/Resume.pdf" type="application/pdf" width="100%" height="100%" class="rounded">
+						<div class="bg-gray-100 dark:bg-gray-700 rounded-lg p-4 h-[400px] sm:h-[800px] flex flex-col justify-center items-center">
+							<embed src="../assets/files/Resume.pdf" type="application/pdf" width="100%" height="100%" class="rounded hidden sm:block">
+							<div class="resume-mobile-card hidden">
+								<div class="w-16 h-16 rounded-2xl bg-rose-500/10 flex items-center justify-center border border-rose-500/20 mb-4 mx-auto">
+									<i class="far fa-file-pdf text-rose-500 text-3xl"></i>
+								</div>
+								<h4 class="text-lg font-bold text-gray-800 dark:text-gray-100 mb-2">Resume PDF Document</h4>
+								<p class="text-xs text-gray-500 dark:text-gray-400 mb-6 max-w-[240px] mx-auto">Mobile browsers do not support interactive PDF scrolling. Open the PDF in a new tab or download it directly.</p>
+								<div class="flex flex-col gap-2 w-full max-w-[240px] mx-auto">
+									<a href="../assets/files/Resume.pdf" target="_blank" class="w-full py-2.5 rounded-lg bg-primary text-white hover:bg-opacity-90 transition-colors font-bold text-xs text-center">Open PDF in New Tab</a>
+									<a href="../assets/files/Resume.pdf" download class="w-full py-2.5 rounded-lg bg-gray-200 dark:bg-gray-800 text-gray-800 dark:text-gray-200 hover:bg-opacity-90 transition-colors font-bold text-xs text-center">Download PDF</a>
+								</div>
+							</div>
 						</div>
 					</div>
 
 					<!-- Portfolio PDF (hidden by default) -->
 					<div id="portfolio-resume" class="resume-view-panel hidden">
-						<div class="flex justify-between items-center mb-4">
+						<div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4">
 							<h3 class="text-xl font-bold text-gray-800 dark:text-gray-100">Portfolio Report</h3>
+							<div class="flex flex-wrap gap-2 w-full sm:w-auto">
+								<a href="../assets/files/Portfolio%20Report%20DA.pdf" target="_blank" download class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-primary text-white hover:bg-opacity-90 transition-colors text-sm font-medium">
+									<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+									Download PDF
+								</a>
+								<button id="show-resume" class="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors text-sm font-medium tap-ripple-target">
+									View Resume
+								</button>
+							</div>
 						</div>
-						<div class="bg-gray-100 dark:bg-gray-700 rounded-lg p-4" style="height: 800px;">
-							<embed src="https://sumit-sc.github.io/assets/files/Portfolio%20Report%20DA.pdf" type="application/pdf" width="100%" height="100%" class="rounded">
+						<div class="bg-gray-100 dark:bg-gray-700 rounded-lg p-4 h-[400px] sm:h-[800px] flex flex-col justify-center items-center">
+							<embed src="../assets/files/Portfolio%20Report%20DA.pdf" type="application/pdf" width="100%" height="100%" class="rounded hidden sm:block">
+							<div class="resume-mobile-card hidden">
+								<div class="w-16 h-16 rounded-2xl bg-rose-500/10 flex items-center justify-center border border-rose-500/20 mb-4 mx-auto">
+									<i class="far fa-file-pdf text-rose-500 text-3xl"></i>
+								</div>
+								<h4 class="text-lg font-bold text-gray-800 dark:text-gray-100 mb-2">Portfolio PDF Report</h4>
+								<p class="text-xs text-gray-500 dark:text-gray-400 mb-6 max-w-[240px] mx-auto">Mobile browsers do not support interactive PDF scrolling. Open the PDF in a new tab or download it directly.</p>
+								<div class="flex flex-col gap-2 w-full max-w-[240px] mx-auto">
+									<a href="../assets/files/Portfolio%20Report%20DA.pdf" target="_blank" class="w-full py-2.5 rounded-lg bg-primary text-white hover:bg-opacity-90 transition-colors font-bold text-xs text-center">Open PDF in New Tab</a>
+									<a href="../assets/files/Portfolio%20Report%20DA.pdf" download class="w-full py-2.5 rounded-lg bg-gray-200 dark:bg-gray-800 text-gray-800 dark:text-gray-200 hover:bg-opacity-90 transition-colors font-bold text-xs text-center">Download PDF</a>
+								</div>
+							</div>
 						</div>
 					</div>
 				</div>
@@ -135,7 +172,7 @@
 					<svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
 				</a>
 			<a href="https://www.kaggle.com/mitsu00" target="_blank" class="text-gray-400 dark:text-gray-300 hover:text-primary transition-colors" aria-label="Kaggle">
-				<svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M21.5 0h-4L11 7.8V0H6v24h5v-7.4l6.8 7.4h4.7L15 12.3z"></path></svg>
+				<i class="fab fa-kaggle w-6 h-6"></i>
 			</a>
 				<a href="https://medium.com/@sumitsc.work" target="_blank" class="text-gray-400 dark:text-gray-300 hover:text-primary transition-colors" aria-label="Medium">
 					<svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M13.54 12a6.8 6.8 0 01-6.77 6.82A6.8 6.8 0 010 12a6.8 6.8 0 016.77-6.82A6.8 6.8 0 0113.54 12zM20.96 12c0 3.54-1.51 6.42-3.38 6.42-1.87 0-3.39-2.88-3.39-6.42s1.52-6.42 3.39-6.42 3.38 2.88 3.38 6.42M24 12c0 3.17-.53 5.75-1.19 5.75-.66 0-1.19-2.58-1.19-5.75s.53-5.75 1.19-5.75C23.47 6.25 24 8.83 24 12z"/></svg>
@@ -301,5 +338,6 @@
 		// Load skills on page load
 		loadSkills();
 	</script>
+	<script src="../assets/js/admin-embed-bootstrap.js" defer></script>
 </body>
 </html>
