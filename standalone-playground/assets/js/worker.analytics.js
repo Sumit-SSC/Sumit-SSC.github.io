@@ -82,6 +82,97 @@ export default {
       });
     }
 
+    // Aggregate-only Consent & Top-Pages Summary for Sitemap Dashboards (zero PII / no IPs or session IDs)
+    if (url.pathname === "/api/consent-stats" && request.method === "GET") {
+      if (!env.ANALYTICS_DB) {
+        return new Response(JSON.stringify({ ok: false, error: "No DB bound" }), {
+          status: 200,
+          headers: withCors(request, { "Content-Type": "application/json" })
+        });
+      }
+      try {
+        const siteQ = url.searchParams.get("site") || "all";
+        const q = siteQ === "all"
+          ? `SELECT ts, site, event, path, duration_ms, data FROM events ORDER BY ts DESC LIMIT 300`
+          : `SELECT ts, site, event, path, duration_ms, data FROM events WHERE site = ?1 ORDER BY ts DESC LIMIT 200`;
+        const prep = env.ANALYTICS_DB.prepare(q);
+        const { results } = siteQ === "all" ? await prep.all() : await prep.bind(siteQ).all();
+
+        let totalDecisions = 0;
+        let acceptAll = 0;
+        let rejectAll = 0;
+        let customChoices = 0;
+        const optedOutByCategory = Object.create(null);
+        const consentOrigins = Object.create(null);
+        const topPagesMap = Object.create(null);
+
+        for (const r of results || []) {
+          let meta = {};
+          try { meta = r.data ? JSON.parse(r.data) : {}; } catch { meta = {}; }
+          const c = meta.consent || null;
+
+          if (r.event === "consent_decision" && c) {
+            totalDecisions += 1;
+            if (c.action === "accept_all") acceptAll += 1;
+            else if (c.action === "reject_all") rejectAll += 1;
+            else customChoices += 1;
+
+            const rejList = Array.isArray(c.rejectedCategories) ? c.rejectedCategories : [];
+            for (const cat of rejList) {
+              optedOutByCategory[cat] = (optedOutByCategory[cat] || 0) + 1;
+            }
+          }
+
+          if (c && (c.origin || c.host)) {
+            const oKey = `${c.origin || c.host} (${c.source || "consent"})`;
+            consentOrigins[oKey] = (consentOrigins[oKey] || 0) + 1;
+          }
+
+          if (r.event !== "consent_decision") {
+            const pKey = `${r.site || "site"}:${String(r.path || "/").split("?")[0] || "/"}`;
+            if (!topPagesMap[pKey]) {
+              topPagesMap[pKey] = { site: r.site || "", path: String(r.path || "/").split("?")[0] || "/", hits: 0, totalDurationMs: 0, durationSamples: 0 };
+            }
+            topPagesMap[pKey].hits += 1;
+            if (typeof r.duration_ms === "number" && r.duration_ms > 0) {
+              topPagesMap[pKey].totalDurationMs += r.duration_ms;
+              topPagesMap[pKey].durationSamples += 1;
+            }
+          }
+        }
+
+        const topPages = Object.values(topPagesMap)
+          .sort((a, b) => b.hits - a.hits)
+          .slice(0, 12)
+          .map(p => ({
+            site: p.site,
+            path: p.path,
+            hits: p.hits,
+            avgDurationMs: p.durationSamples > 0 ? Math.round(p.totalDurationMs / p.durationSamples) : 0
+          }));
+
+        return new Response(JSON.stringify({
+          ok: true,
+          site: siteQ,
+          totalDecisions,
+          acceptAll,
+          rejectAll,
+          custom: customChoices,
+          optedOutByCategory,
+          consentOrigins,
+          topPages
+        }), {
+          status: 200,
+          headers: withCors(request, { "Content-Type": "application/json", "Cache-Control": "no-store" })
+        });
+      } catch (e) {
+        return new Response(JSON.stringify({ ok: false, error: "Summary query failed" }), {
+          status: 500,
+          headers: withCors(request, { "Content-Type": "application/json" })
+        });
+      }
+    }
+
     // Root redirect: only "/" → /recent (302, query preserved).
     // /logs, /stats, /dashboard, /dash do NOT redirect; they are direct dashboard paths (see dashboardPaths below).
     if (url.pathname === "/" && request.method === "GET") {
@@ -204,11 +295,15 @@ export default {
         const siteJobsActive =
           siteFilter === "railway-ui" ? " site-toggle-btn-active" : "";
 
-        // Aggregate Consent Origin & Most Visited Pages across fetched events
+        // Aggregate Consent Origin, Opt-In/Opt-Out Choices & Most Visited Pages across fetched events
         const pageStatsMap = Object.create(null);
         const consentOriginMap = Object.create(null);
+        const optOutCategoryCounts = Object.create(null);
         let analyticsConsentEvents = 0;
         let mediaConsentEvents = 0;
+        let decisionAcceptAll = 0;
+        let decisionRejectAll = 0;
+        let decisionCustom = 0;
 
         for (const r of results) {
           let metaObj = {};
@@ -218,6 +313,15 @@ export default {
             metaObj = {};
           }
           const cObj = metaObj.consent || null;
+          if (r.event === "consent_decision" && cObj) {
+            if (cObj.action === "accept_all") decisionAcceptAll += 1;
+            else if (cObj.action === "reject_all") decisionRejectAll += 1;
+            else decisionCustom += 1;
+            const rej = Array.isArray(cObj.rejectedCategories) ? cObj.rejectedCategories : [];
+            for (const cat of rej) {
+              optOutCategoryCounts[cat] = (optOutCategoryCounts[cat] || 0) + 1;
+            }
+          }
           const originKey = (cObj && cObj.origin) || r.site || "unknown";
           const sourceKey = (cObj && cObj.source) || (cObj ? "site_consent" : "legacy/unrecorded");
           const consentComboKey = `${originKey} (${sourceKey})`;
@@ -240,26 +344,34 @@ export default {
             mediaConsentEvents += 1;
           }
 
-          const cleanPath = String(r.path || "/").split("?")[0] || "/";
-          const pageKey = `${r.site || "site"}:${cleanPath}`;
-          if (!pageStatsMap[pageKey]) {
-            pageStatsMap[pageKey] = {
-              site: r.site || "",
-              path: cleanPath,
-              hits: 0,
-              sessions: new Set(),
-              totalDurationMs: 0,
-              durationSamples: 0
-            };
-          }
-          const ps = pageStatsMap[pageKey];
-          ps.hits += 1;
-          if (r.session_id) ps.sessions.add(r.session_id);
-          if (typeof r.duration_ms === "number" && r.duration_ms > 0) {
-            ps.totalDurationMs += r.duration_ms;
-            ps.durationSamples += 1;
+          if (r.event !== "consent_decision") {
+            const cleanPath = String(r.path || "/").split("?")[0] || "/";
+            const pageKey = `${r.site || "site"}:${cleanPath}`;
+            if (!pageStatsMap[pageKey]) {
+              pageStatsMap[pageKey] = {
+                site: r.site || "",
+                path: cleanPath,
+                hits: 0,
+                sessions: new Set(),
+                totalDurationMs: 0,
+                durationSamples: 0
+              };
+            }
+            const ps = pageStatsMap[pageKey];
+            ps.hits += 1;
+            if (r.session_id) ps.sessions.add(r.session_id);
+            if (typeof r.duration_ms === "number" && r.duration_ms > 0) {
+              ps.totalDurationMs += r.duration_ms;
+              ps.durationSamples += 1;
+            }
           }
         }
+
+        const totalDecisionsCount = decisionAcceptAll + decisionRejectAll + decisionCustom;
+        const optOutRowsHtml = Object.entries(optOutCategoryCounts)
+          .sort((a, b) => b[1] - a[1])
+          .map(([cat, cnt]) => `<div style="display:flex;justify-content:space-between;padding:0.25rem 0;font-size:0.78rem;"><span>Opted out of <strong>${cat}</strong></span><span class="pill">${cnt}</span></div>`)
+          .join("");
 
         const topPagesList = Object.values(pageStatsMap)
           .sort((a, b) => b.hits - a.hits)
@@ -771,6 +883,21 @@ export default {
       <div class="card" style="margin-top:0;">
         <div class="card-header">
           <div>
+            <div class="card-header-title">Consent Decisions &amp; Opt-Outs</div>
+            <div class="card-header-sub">${totalDecisionsCount} recorded choices</div>
+          </div>
+        </div>
+        <div style="padding:0.75rem 1rem;font-size:0.8rem;">
+          <div style="display:flex;justify-content:space-between;padding:0.25rem 0;"><span>Accept All</span><span class="pill">${decisionAcceptAll}</span></div>
+          <div style="display:flex;justify-content:space-between;padding:0.25rem 0;"><span>Reject All (Essential Only)</span><span class="pill">${decisionRejectAll}</span></div>
+          <div style="display:flex;justify-content:space-between;padding:0.25rem 0;border-bottom:1px solid var(--border-soft);margin-bottom:0.35rem;"><span>Custom Preferences</span><span class="pill">${decisionCustom}</span></div>
+          ${optOutRowsHtml || '<p class="muted">No category opt-outs recorded yet.</p>'}
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:0;">
+        <div class="card-header">
+          <div>
             <div class="card-header-title">Most Visited Pages</div>
             <div class="card-header-sub">Top paths by hits, unique sessions, and avg dwell time</div>
           </div>
@@ -1102,30 +1229,37 @@ export default {
         });
       }
 
+      const isOptedOutConsentDecision =
+        String(payload.event || "") === "consent_decision" &&
+        (!payload.consent || payload.consent.analytics !== true);
+
       const cf = request.cf || {};
       const now = new Date().toISOString();
-      const ip =
-        request.headers.get("cf-connecting-ip") ||
-        request.headers.get("x-real-ip") ||
-        null;
+      const ip = isOptedOutConsentDecision
+        ? null
+        : request.headers.get("cf-connecting-ip") ||
+          request.headers.get("x-real-ip") ||
+          null;
 
       let fingerprint = null;
-      try {
-        const basis = [
-          ip || "",
-          payload.userAgent || "",
-          JSON.stringify(payload.device || {}),
-          JSON.stringify(payload.fpTraits || {}),
-          cf.country || ""
-        ].join("|");
-        const enc = new TextEncoder().encode(basis);
-        const buf = await crypto.subtle.digest("SHA-256", enc);
-        fingerprint = Array.from(new Uint8Array(buf))
-          .slice(0, 8)
-          .map(b => b.toString(16).padStart(2, "0"))
-          .join("");
-      } catch {
-        fingerprint = null;
+      if (!isOptedOutConsentDecision) {
+        try {
+          const basis = [
+            ip || "",
+            payload.userAgent || "",
+            JSON.stringify(payload.device || {}),
+            JSON.stringify(payload.fpTraits || {}),
+            cf.country || ""
+          ].join("|");
+          const enc = new TextEncoder().encode(basis);
+          const buf = await crypto.subtle.digest("SHA-256", enc);
+          fingerprint = Array.from(new Uint8Array(buf))
+            .slice(0, 8)
+            .map(b => b.toString(16).padStart(2, "0"))
+            .join("");
+        } catch {
+          fingerprint = null;
+        }
       }
 
       const row = {
@@ -1133,31 +1267,31 @@ export default {
         site: String(payload.site || "analytics-lab"),
         event: String(payload.event || "unknown"),
         path: String(payload.path || ""),
-        referrer: payload.referrer ? String(payload.referrer).slice(0, 500) : null,
-        country: cf.country || null,
-        region: cf.region || null,
-        city: cf.city || null,
-        ua_short: (payload.userAgent || "").slice(0, 160),
-        session_id: payload.sessionId ? String(payload.sessionId).slice(0, 80) : null,
+        referrer: isOptedOutConsentDecision ? null : (payload.referrer ? String(payload.referrer).slice(0, 500) : null),
+        country: isOptedOutConsentDecision ? null : (cf.country || null),
+        region: isOptedOutConsentDecision ? null : (cf.region || null),
+        city: isOptedOutConsentDecision ? null : (cf.city || null),
+        ua_short: isOptedOutConsentDecision ? "" : (payload.userAgent || "").slice(0, 160),
+        session_id: isOptedOutConsentDecision ? null : (payload.sessionId ? String(payload.sessionId).slice(0, 80) : null),
         duration_ms:
           typeof payload.durationMs === "number"
             ? Math.round(payload.durationMs)
             : null,
         ip,
-        asn: cf.asn || null,
-        as_org: cf.asOrganization || null,
-        colo: cf.colo || null,
-        timezone: cf.timezone || null,
-        latitude: cf.latitude ? Number(cf.latitude) : null,
-        longitude: cf.longitude ? Number(cf.longitude) : null,
+        asn: isOptedOutConsentDecision ? null : (cf.asn || null),
+        as_org: isOptedOutConsentDecision ? null : (cf.asOrganization || null),
+        colo: isOptedOutConsentDecision ? null : (cf.colo || null),
+        timezone: isOptedOutConsentDecision ? null : (cf.timezone || null),
+        latitude: isOptedOutConsentDecision ? null : (cf.latitude ? Number(cf.latitude) : null),
+        longitude: isOptedOutConsentDecision ? null : (cf.longitude ? Number(cf.longitude) : null),
         fingerprint,
         data: JSON.stringify({
-          device: payload.device || null,
-          language: payload.language || null,
-          platform: payload.platform || null,
-          fpTraits: payload.fpTraits || null,
+          device: isOptedOutConsentDecision ? null : (payload.device || null),
+          language: isOptedOutConsentDecision ? null : (payload.language || null),
+          platform: isOptedOutConsentDecision ? null : (payload.platform || null),
+          fpTraits: isOptedOutConsentDecision ? null : (payload.fpTraits || null),
           consent: payload.consent || null,
-          cf: {
+          cf: isOptedOutConsentDecision ? null : {
             continent: cf.continent || null,
             regionCode: cf.regionCode || null,
             postalCode: cf.postalCode || null

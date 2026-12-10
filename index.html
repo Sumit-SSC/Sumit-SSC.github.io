@@ -5,265 +5,318 @@
 	Free for personal and commercial use under the CCA 3.0 license (html5up.net/license)
 -->
 <html lang="en">
-	<head>
-		<script>
-			(function () {
-				var h = location.hostname || "";
-				var p = location.pathname || "";
-				/* Canonical admin UI lives on the main Pages host (same repo); keep base domain on index.html */
-				if (h === "admin.sumit.indevs.in" && (p === "/" || p === "" || p === "/index.html")) {
-					location.replace("https://sumit.indevs.in/admin/index.html");
-				}
-			})();
+
+<head>
+	<script id="Cookiebot" src="https://consent.cookiebot.com/uc.js" data-cbid="eca0826d-db2e-43aa-aaa9-43152d3ec401"
+		type="text/javascript">
+
 		</script>
-		<title>Sumit Portfolio Landing Page</title>
-		<meta name="description" content="Sumit S. Chaure portfolio: SQL-first end-to-end analytics systems across BI, product analytics, fraud intelligence, and decision science." />
-		<meta property="og:title" content="Sumit S. Chaure | Data & Product Analytics" />
-		<meta property="og:description" content="SQL-first end-to-end analytics systems across BI, product analytics, fraud intelligence, and decision science by Sumit S. Chaure." />
-		<meta property="og:type" content="website" />
-		<meta property="og:image" content="assets/images/banner.jpg" />
-		<meta name="twitter:card" content="summary_large_image" />
-		<meta name="twitter:title" content="Sumit S. Chaure | Data & Product Analytics" />
-		<meta name="twitter:description" content="SQL-first end-to-end analytics systems across BI, product analytics, fraud intelligence, and decision science by Sumit S. Chaure." />
-		<meta name="twitter:image" content="assets/images/banner.jpg" />
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
-		<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-		<meta http-equiv="Pragma" content="no-cache" />
-		<meta http-equiv="Expires" content="0" />
-		<!-- Use Spectral CSS from assets folder (this page = landing only; projects are at pages/homepage.html) -->
-		<link rel="stylesheet" href="assets/css/index.css" />
-		<noscript><link rel="stylesheet" href="assets/css/indexNoscript.css" /></noscript>
-		<style>
-			/* Full-screen loading container matching reference site and theme */
-			.loading-container {
-				position: fixed;
-				top: 0;
-				left: 0;
-				width: 100%;
-				height: 100%;
-				background-color: #080b18; /* Dark navy-black from site's primary color family */
-				display: flex;
-				align-items: center;
-				justify-content: center;
-				z-index: 99999;
-				opacity: 1;
-				transition: opacity 0.5s ease-in-out;
+	<script>
+		(function () {
+			var h = location.hostname || "";
+			var p = location.pathname || "";
+			/* Canonical admin UI lives on the main Pages host (same repo); keep base domain on index.html */
+			if (h === "admin.sumit.indevs.in" && (p === "/" || p === "" || p === "/index.html")) {
+				location.replace("https://sumit.indevs.in/admin/index.html");
 			}
-			.greeting-text-container {
-				text-align: center;
-			}
+		})();
+	</script>
+	<title>Sumit Portfolio Landing Page</title>
+	<meta name="description"
+		content="Sumit S. Chaure portfolio: SQL-first end-to-end analytics systems across BI, product analytics, fraud intelligence, and decision science." />
+	<meta property="og:title" content="Sumit S. Chaure | Data & Product Analytics" />
+	<meta property="og:description"
+		content="SQL-first end-to-end analytics systems across BI, product analytics, fraud intelligence, and decision science by Sumit S. Chaure." />
+	<meta property="og:type" content="website" />
+	<meta property="og:image" content="assets/images/banner.jpg" />
+	<meta name="twitter:card" content="summary_large_image" />
+	<meta name="twitter:title" content="Sumit S. Chaure | Data & Product Analytics" />
+	<meta name="twitter:description"
+		content="SQL-first end-to-end analytics systems across BI, product analytics, fraud intelligence, and decision science by Sumit S. Chaure." />
+	<meta name="twitter:image" content="assets/images/banner.jpg" />
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+	<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+	<meta http-equiv="Pragma" content="no-cache" />
+	<meta http-equiv="Expires" content="0" />
+	<!-- Use Spectral CSS from assets folder (this page = landing only; projects are at pages/homepage.html) -->
+	<link rel="stylesheet" href="assets/css/index.css" />
+	<noscript>
+		<link rel="stylesheet" href="assets/css/indexNoscript.css" />
+	</noscript>
+	<style>
+		/* Full-screen loading container matching reference site and theme */
+		.loading-container {
+			position: fixed;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			background-color: #080b18;
+			/* Dark navy-black from site's primary color family */
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			z-index: 99999;
+			opacity: 1;
+			transition: opacity 0.5s ease-in-out;
+		}
+
+		.greeting-text-container {
+			text-align: center;
+		}
+
+		.ref-greeting-text {
+			font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+			font-weight: 700;
+			margin: 0;
+			opacity: 0;
+			animation: greeting-fade-in 1s ease-in-out forwards;
+			/* High-contrast gradient matching the primary #3B4CCA and accent #2CB1A6 theme colors */
+			background: linear-gradient(to right, #5a6bf2, #2cb1a6);
+			-webkit-background-clip: text;
+			-webkit-text-fill-color: transparent;
+		}
+
+		/* Hold animations on first load during greeting */
+		body.is-preload-overlay *,
+		body.is-preload-overlay *:before,
+		body.is-preload-overlay *:after {
+			-moz-animation: none !important;
+			-webkit-animation: none !important;
+			-ms-animation: none !important;
+			animation: none !important;
+			-moz-transition: none !important;
+			-webkit-transition: none !important;
+			-ms-transition: none !important;
+			transition: none !important;
+		}
+
+		/* Responsive text sizing from reference */
+		@media (max-width: 350px) {
 			.ref-greeting-text {
-				font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-				font-weight: 700;
-				margin: 0;
+				font-size: 2rem;
+			}
+		}
+
+		@media (min-width: 568px) {
+			.ref-greeting-text {
+				font-size: 3rem;
+			}
+		}
+
+		@media (min-width: 768px) {
+			.ref-greeting-text {
+				font-size: 4rem;
+			}
+		}
+
+		@media (min-width: 1024px) {
+			.ref-greeting-text {
+				font-size: 5.4rem;
+			}
+		}
+
+		@keyframes greeting-fade-in {
+			0% {
 				opacity: 0;
-				animation: greeting-fade-in 1s ease-in-out forwards;
-				/* High-contrast gradient matching the primary #3B4CCA and accent #2CB1A6 theme colors */
-				background: linear-gradient(to right, #5a6bf2, #2cb1a6);
-				-webkit-background-clip: text;
-				-webkit-text-fill-color: transparent;
 			}
-			/* Hold animations on first load during greeting */
-			body.is-preload-overlay *,
-			body.is-preload-overlay *:before,
-			body.is-preload-overlay *:after {
-				-moz-animation: none !important;
-				-webkit-animation: none !important;
-				-ms-animation: none !important;
-				animation: none !important;
-				-moz-transition: none !important;
-				-webkit-transition: none !important;
-				-ms-transition: none !important;
-				transition: none !important;
+
+			100% {
+				opacity: 1;
 			}
-			/* Responsive text sizing from reference */
-			@media (max-width: 350px) {
-				.ref-greeting-text { font-size: 2rem; }
-			}
-			@media (min-width: 568px) {
-				.ref-greeting-text { font-size: 3rem; }
-			}
-			@media (min-width: 768px) {
-				.ref-greeting-text { font-size: 4rem; }
-			}
-			@media (min-width: 1024px) {
-				.ref-greeting-text { font-size: 5.4rem; }
-			}
-			@keyframes greeting-fade-in {
-				0% { opacity: 0; }
-				100% { opacity: 1; }
-			}
-		</style>
-		<link rel="icon" type="image/svg+xml" href="assets/images/arrow.svg" />
-	</head>
-	<body class="landing is-preload" data-page="spectral-landing">
-		<!-- Multi-Language Pre-Loader Overlay -->
-		<div id="greeting-preloader" class="loading-container">
-			<div class="greeting-text-container">
-				<h1 id="greeting-text" class="ref-greeting-text">Hello</h1>
-			</div>
+		}
+	</style>
+	<link rel="icon" type="image/svg+xml" href="assets/images/arrow.svg" />
+</head>
+
+<body class="landing is-preload" data-page="spectral-landing">
+	<!-- Multi-Language Pre-Loader Overlay -->
+	<div id="greeting-preloader" class="loading-container">
+		<div class="greeting-text-container">
+			<h1 id="greeting-text" class="ref-greeting-text">Hello</h1>
 		</div>
-		<script>
-			(function() {
-				var loader = document.getElementById('greeting-preloader');
-				var greetingText = document.getElementById('greeting-text');
-				var helloShown = false;
-				try {
-					helloShown = sessionStorage.getItem('hello_shown') === '1' || sessionStorage.getItem('index_visited') === 'true';
-				} catch (e) {}
+	</div>
+	<script>
+		(function () {
+			var loader = document.getElementById('greeting-preloader');
+			var greetingText = document.getElementById('greeting-text');
+			var helloShown = false;
+			try {
+				helloShown = sessionStorage.getItem('hello_shown') === '1' || sessionStorage.getItem('index_visited') === 'true';
+			} catch (e) { }
 
-				if (helloShown) {
-					if (loader) {
-						loader.style.display = 'none';
-						loader.remove();
-					}
-					window.addEventListener('load', function () {
-						setTimeout(function () {
-							document.body.classList.remove('is-preload');
-						}, 80);
-					});
-				} else {
-					document.body.classList.add('is-preload-overlay');
-					document.body.style.overflow = 'hidden';
-					var greetings = ["Hello", "你好", "নমস্কার", "こんにちは", "नमस्कार", "привет", "مرحبا", "Hola"];
-					var currentIdx = 0;
-
-					function cycleGreetings() {
-						setTimeout(function() {
-							currentIdx = 1;
-							var interval = setInterval(function() {
-								if (currentIdx < greetings.length) {
-									if (greetingText) {
-										greetingText.style.animation = 'none';
-										greetingText.style.opacity = '1';
-										greetingText.textContent = greetings[currentIdx];
-									}
-									currentIdx++;
-								} else {
-									clearInterval(interval);
-									checkCompletionAndHide();
-								}
-							}, 180);
-						}, 800);
-					}
-
-					function checkCompletionAndHide() {
-						if (document.readyState === 'complete') {
-							hideLoader();
-						} else {
-							window.addEventListener('load', hideLoader);
-						}
-					}
-
-					function hideLoader() {
-						if (loader) {
-							try { sessionStorage.setItem('hello_shown', '1'); } catch (e) {}
-							// Reveal landing transition just as preloader begins fading out so visitor sees the full index transition cleanly
-							document.body.style.overflow = '';
-							document.body.classList.remove('is-preload-overlay');
-							requestAnimationFrame(function() {
-								setTimeout(function() {
-									document.body.classList.remove('is-preload');
-									window.dispatchEvent(new Event('preloader_finished'));
-								}, 120);
-							});
-							loader.style.opacity = '0';
-							setTimeout(function() {
-								loader.remove();
-							}, 500);
-						}
-					}
-					cycleGreetings();
+			if (helloShown) {
+				if (loader) {
+					loader.style.display = 'none';
+					loader.remove();
 				}
-			})();
-		</script>
-
-		<!-- Page Wrapper -->
-			<div id="page-wrapper">
-
-				<!-- Header -->
-					<header id="header" class="alt">
-						<h1><a href="index.html">Portfolio</a></h1>
-						<nav id="nav">
-							<ul>
-								<li class="special">
-									<a href="#menu" class="menuToggle"><span>Menu</span></a>
-									<div id="menu">
-										<ul>
-											<li><a href="pages/homepage.html">Projects</a></li>
-											<li><a href="pages/resume.html">Resume</a></li>
-											<li><a href="pages/skills.html">Skills</a></li>
-											<li><a href="pages/about.html">About Me</a></li>
-											<li><a href="pages/contact.html">Contact Page</a></li>
-											<li><a href="pages/playground.html">Playground</a></li>
-											<li><a href="https://colab.indevs.in" target="_blank" rel="noopener">Productivity Lab (Live)</a></li>
-											<li><a href="https://colab.indevs.in/jobs" target="_blank" rel="noopener">Jobs Dashboard (Live)</a></li>
-											<li><a href="pages/socialhandles.html">Social Handles</a></li>
-										</ul>
-									</div>
-								</li>
-							</ul>
-						</nav>
-						<div class="header-social">
-							<a href="https://www.linkedin.com/in/sumitsc/" target="_blank" class="icon brands fa-linkedin-in" aria-label="LinkedIn"><span class="label">LinkedIn</span></a>
-							<a href="https://github.com/Sumit-SC" target="_blank" class="icon brands fa-github" aria-label="GitHub"><span class="label">GitHub</span></a>
-							<a href="https://www.kaggle.com/mitsu00" target="_blank" class="icon brands fa-kaggle" aria-label="Kaggle"><span class="label">Kaggle</span></a>
-							<a href="https://medium.com/@sumitsc.work" target="_blank" class="icon brands fa-medium-m" aria-label="Medium"><span class="label">Medium</span></a>
-							<a href="mailto:sumitsc.work@gmail.com" class="icon solid fa-envelope" aria-label="Email"><span class="label">Email</span></a>
-						</div>
-					</header>
-
-				<!-- Banner -->
-					<section id="banner">
-						<div class="inner">
-							<h1>Sumit S. Chaure</h1></br>
-							<h2>Data & Product Analytics | BI & Decision Systems</h2>
-							<p>I build SQL-first, end-to-end analytics systems that turn large-scale data into actionable product and business decisions.</br>
-							With a background in software engineering and an MBA in Data Science, my work spans fraud intelligence, product growth analytics, and customer intelligence across FinTech and E-commerce.</br></br>
-							<b>Featured work:</b> Fraud Intelligence Platform • Product Growth Analytics • Churn & Retention Simulator</p>
-						</div>
-						<a href="pages/homepage.html" class="more scrolly">Portfolio</a>
-					</section>
-
-				<!-- Footer -->
-					<footer id="footer">
-						<ul class="icons">
-							<li><a href="https://www.linkedin.com/in/sumitsc/" target="_blank" class="icon brands fa-linkedin-in"><span class="label">LinkedIn</span></a></li>
-							<li><a href="https://github.com/Sumit-SC" target="_blank" class="icon brands fa-github"><span class="label">GitHub</span></a></li>
-							<li><a href="https://www.kaggle.com/mitsu00" target="_blank" class="icon brands fa-kaggle"><span class="label">Kaggle</span></a></li>
-							<li><a href="https://medium.com/@sumitsc.work" target="_blank" class="icon brands fa-medium-m"><span class="label">Medium</span></a></li>
-							<li><a href="mailto:sumitsc.work@gmail.com" class="icon solid fa-envelope"><span class="label">Email</span></a></li>
-						</ul>
-						<ul class="copyright">
-							<li>&copy; Sumit S. Chaure</li>
-							<li>Design: <a href="https://html5up.net/spectral" target="_blank" rel="noopener noreferrer">HTML5 UP Spectral</a></li>
-							<li><a href="https://telemetry.indevs.in" target="_blank" rel="noopener noreferrer">Status</a></li>
-						</ul>
-					</footer>
-				
-			</div>
-
-		<!-- Spectral Scripts from assets folder -->
-			<script src="assets/js/jquery.min.js"></script>
-			<script src="assets/js/jquery.scrollex.min.js"></script>
-			<script src="assets/js/jquery.scrolly.min.js"></script>
-			<script src="assets/js/browser.min.js"></script>
-			<script src="assets/js/breakpoints.min.js"></script>
-			<script src="assets/js/util.js"></script>
-			<script src="assets/js/indexMain.js"></script>
-			<script src="assets/js/analytics.js?v=20260506-analytics-fix-3"></script>
-			<script>
-				initAnalyticsTracking({
-					site: "portfolio",
-					baseEvent: "portfolio",
-					endpoint: "https://events.colab.indevs.in/api/events"
+				window.addEventListener('load', function () {
+					setTimeout(function () {
+						document.body.classList.remove('is-preload');
+					}, 80);
 				});
-			</script>
-			<script>
-				// Keep landing page viewable on base URL and allow manual navigation to pages/homepage.html via the Portfolio CTA.
-				// (Removed auto-redirect so visiting "/" or pressing Back always lets visitors view the landing transition cleanly.)
-			</script>
-			<script src="assets/js/admin-embed-bootstrap.js" defer></script>
-	</body>
+			} else {
+				document.body.classList.add('is-preload-overlay');
+				document.body.style.overflow = 'hidden';
+				var greetings = ["Hello", "你好", "নমস্কার", "こんにちは", "नमस्कार", "привет", "مرحبا", "Hola"];
+				var currentIdx = 0;
+
+				function cycleGreetings() {
+					setTimeout(function () {
+						currentIdx = 1;
+						var interval = setInterval(function () {
+							if (currentIdx < greetings.length) {
+								if (greetingText) {
+									greetingText.style.animation = 'none';
+									greetingText.style.opacity = '1';
+									greetingText.textContent = greetings[currentIdx];
+								}
+								currentIdx++;
+							} else {
+								clearInterval(interval);
+								checkCompletionAndHide();
+							}
+						}, 180);
+					}, 800);
+				}
+
+				function checkCompletionAndHide() {
+					if (document.readyState === 'complete') {
+						hideLoader();
+					} else {
+						window.addEventListener('load', hideLoader);
+					}
+				}
+
+				function hideLoader() {
+					if (loader) {
+						try { sessionStorage.setItem('hello_shown', '1'); } catch (e) { }
+						// Reveal landing transition just as preloader begins fading out so visitor sees the full index transition cleanly
+						document.body.style.overflow = '';
+						document.body.classList.remove('is-preload-overlay');
+						requestAnimationFrame(function () {
+							setTimeout(function () {
+								document.body.classList.remove('is-preload');
+								window.dispatchEvent(new Event('preloader_finished'));
+							}, 120);
+						});
+						loader.style.opacity = '0';
+						setTimeout(function () {
+							loader.remove();
+						}, 500);
+					}
+				}
+				cycleGreetings();
+			}
+		})();
+	</script>
+
+	<!-- Page Wrapper -->
+	<div id="page-wrapper">
+
+		<!-- Header -->
+		<header id="header" class="alt">
+			<h1><a href="index.html">Portfolio</a></h1>
+			<nav id="nav">
+				<ul>
+					<li class="special">
+						<a href="#menu" class="menuToggle"><span>Menu</span></a>
+						<div id="menu">
+							<ul>
+								<li><a href="pages/homepage.html">Projects</a></li>
+								<li><a href="pages/resume.html">Resume</a></li>
+								<li><a href="pages/skills.html">Skills</a></li>
+								<li><a href="pages/about.html">About Me</a></li>
+								<li><a href="pages/contact.html">Contact Page</a></li>
+								<li><a href="pages/playground.html">Playground</a></li>
+								<li><a href="https://colab.indevs.in" target="_blank" rel="noopener">Productivity Lab
+										(Live)</a></li>
+								<li><a href="https://colab.indevs.in/jobs" target="_blank" rel="noopener">Jobs Dashboard
+										(Live)</a></li>
+								<li><a href="pages/socialhandles.html">Social Handles</a></li>
+							</ul>
+						</div>
+					</li>
+				</ul>
+			</nav>
+			<div class="header-social">
+				<a href="https://www.linkedin.com/in/sumitsc/" target="_blank" class="icon brands fa-linkedin-in"
+					aria-label="LinkedIn"><span class="label">LinkedIn</span></a>
+				<a href="https://github.com/Sumit-SC" target="_blank" class="icon brands fa-github"
+					aria-label="GitHub"><span class="label">GitHub</span></a>
+				<a href="https://www.kaggle.com/mitsu00" target="_blank" class="icon brands fa-kaggle"
+					aria-label="Kaggle"><span class="label">Kaggle</span></a>
+				<a href="https://medium.com/@sumitsc.work" target="_blank" class="icon brands fa-medium-m"
+					aria-label="Medium"><span class="label">Medium</span></a>
+				<a href="mailto:sumitsc.work@gmail.com" class="icon solid fa-envelope" aria-label="Email"><span
+						class="label">Email</span></a>
+			</div>
+		</header>
+
+		<!-- Banner -->
+		<section id="banner">
+			<div class="inner">
+				<h1>Sumit S. Chaure</h1></br>
+				<h2>Data & Product Analytics | BI & Decision Systems</h2>
+				<p>I build SQL-first, end-to-end analytics systems that turn large-scale data into actionable product
+					and business decisions.</br>
+					With a background in software engineering and an MBA in Data Science, my work spans fraud
+					intelligence, product growth analytics, and customer intelligence across FinTech and
+					E-commerce.</br></br>
+					<b>Featured work:</b> Fraud Intelligence Platform • Product Growth Analytics • Churn & Retention
+					Simulator
+				</p>
+			</div>
+			<a href="pages/homepage.html" class="more scrolly">Portfolio</a>
+		</section>
+
+		<!-- Footer -->
+		<footer id="footer">
+			<ul class="icons">
+				<li><a href="https://www.linkedin.com/in/sumitsc/" target="_blank"
+						class="icon brands fa-linkedin-in"><span class="label">LinkedIn</span></a></li>
+				<li><a href="https://github.com/Sumit-SC" target="_blank" class="icon brands fa-github"><span
+							class="label">GitHub</span></a></li>
+				<li><a href="https://www.kaggle.com/mitsu00" target="_blank" class="icon brands fa-kaggle"><span
+							class="label">Kaggle</span></a></li>
+				<li><a href="https://medium.com/@sumitsc.work" target="_blank" class="icon brands fa-medium-m"><span
+							class="label">Medium</span></a></li>
+				<li><a href="mailto:sumitsc.work@gmail.com" class="icon solid fa-envelope"><span
+							class="label">Email</span></a></li>
+			</ul>
+			<ul class="copyright">
+				<li>&copy; Sumit S. Chaure</li>
+				<li>Design: <a href="https://html5up.net/spectral" target="_blank" rel="noopener noreferrer">HTML5 UP
+						Spectral</a></li>
+				<li><a href="https://telemetry.indevs.in" target="_blank" rel="noopener noreferrer">Status</a></li>
+			</ul>
+		</footer>
+
+	</div>
+
+	<!-- Spectral Scripts from assets folder -->
+	<script src="assets/js/jquery.min.js"></script>
+	<script src="assets/js/jquery.scrollex.min.js"></script>
+	<script src="assets/js/jquery.scrolly.min.js"></script>
+	<script src="assets/js/browser.min.js"></script>
+	<script src="assets/js/breakpoints.min.js"></script>
+	<script src="assets/js/util.js"></script>
+	<script src="assets/js/indexMain.js"></script>
+	<script src="assets/js/consent.js"></script>
+	<script src="assets/js/analytics.js?v=20260506-analytics-fix-3"></script>
+	<script>
+		initAnalyticsTracking({
+			site: "portfolio",
+			baseEvent: "portfolio",
+			endpoint: "https://events.colab.indevs.in/api/events"
+		});
+	</script>
+	<script>
+		// Keep landing page viewable on base URL and allow manual navigation to pages/homepage.html via the Portfolio CTA.
+		// (Removed auto-redirect so visiting "/" or pressing Back always lets visitors view the landing transition cleanly.)
+	</script>
+	<script src="assets/js/admin-embed-bootstrap.js" defer></script>
+</body>
+
 </html>
