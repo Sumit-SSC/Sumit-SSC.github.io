@@ -7,10 +7,6 @@
 <html lang="en">
 
 <head>
-	<script id="Cookiebot" src="https://consent.cookiebot.com/uc.js" data-cbid="eca0826d-db2e-43aa-aaa9-43152d3ec401"
-		type="text/javascript">
-
-		</script>
 	<script>
 		(function () {
 			var h = location.hostname || "";
@@ -303,8 +299,8 @@
 	<script src="assets/js/breakpoints.min.js"></script>
 	<script src="assets/js/util.js"></script>
 	<script src="assets/js/indexMain.js"></script>
-	<script src="assets/js/consent.js"></script>
-	<script src="assets/js/analytics.js?v=20260506-analytics-fix-3"></script>
+	<script src="assets/js/consent.js?v=20261210-cc2"></script>
+	<script src="assets/js/analytics.js?v=20261210-cc2"></script>
 	<script>
 		initAnalyticsTracking({
 			site: "portfolio",
@@ -313,8 +309,59 @@
 		});
 	</script>
 	<script>
-		// Keep landing page viewable on base URL and allow manual navigation to pages/homepage.html via the Portfolio CTA.
-		// (Removed auto-redirect so visiting "/" or pressing Back always lets visitors view the landing transition cleanly.)
+		// After complete page load + preloader transition, smoothly advance to pages/homepage.html after 10 seconds.
+		// Never bounces immediately in <head>, preserves Back navigation, and pauses while consent modal or menu is open.
+		(function () {
+			var AUTO_REDIRECT_MS = 10000;
+			var params = new URLSearchParams(window.location.search || '');
+			if (params.get('landing') === '1') return;
+
+			var canceled = false;
+			var scheduled = false;
+			function cancelRedirect() { canceled = true; }
+
+			window.addEventListener('DOMContentLoaded', function () {
+				var cta = document.querySelector('#banner .more.scrolly');
+				if (cta) cta.addEventListener('click', cancelRedirect);
+				var menuToggle = document.querySelector('#nav .menuToggle');
+				if (menuToggle) menuToggle.addEventListener('click', cancelRedirect);
+			});
+
+			function scheduleWhenReady() {
+				if (scheduled || canceled) return;
+				scheduled = true;
+
+				var elapsed = 0;
+				var stepMs = 500;
+				var timer = setInterval(function () {
+					if (canceled) {
+						clearInterval(timer);
+						return;
+					}
+					var htmlCls = document.documentElement.classList;
+					var bodyCls = document.body.classList;
+					var consentOpen = htmlCls.contains('show--consent') || htmlCls.contains('show--preferences') || !!document.getElementById('gdpr-feature-prompt') || !!document.getElementById('gdpr-blocked-modal');
+					var menuOpen = bodyCls.contains('is-menu-visible');
+					if (consentOpen || menuOpen) return;
+
+					elapsed += stepMs;
+					if (elapsed >= AUTO_REDIRECT_MS) {
+						clearInterval(timer);
+						window.location.href = 'pages/homepage.html';
+					}
+				}, stepMs);
+			}
+
+			window.addEventListener('load', function () {
+				var loader = document.getElementById('greeting-preloader');
+				if (!loader || loader.style.display === 'none') {
+					scheduleWhenReady();
+				} else {
+					window.addEventListener('preloader_finished', scheduleWhenReady);
+					setTimeout(scheduleWhenReady, 3500);
+				}
+			});
+		})();
 	</script>
 	<script src="assets/js/admin-embed-bootstrap.js" defer></script>
 </body>
